@@ -1,0 +1,1292 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A20 App - He thong Tu van Tuyen sinh VinUni</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+      :root {
+        --ink: #07111f;
+        --navy: #0c1d33;
+        --blue: #2563eb;
+        --cyan: #22d3ee;
+        --green: #22c55e;
+        --gold: #f5c542;
+        --red: #fb7185;
+        --violet: #a78bfa;
+        --text: #f8fafc;
+        --muted: rgba(248, 250, 252, 0.68);
+        --line: rgba(255, 255, 255, 0.14);
+        --panel: rgba(255, 255, 255, 0.055);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--ink);
+        color: var(--text);
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+          linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.035) 1px,
+            transparent 1px
+          );
+        background-size: 56px 56px;
+        mask-image: linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0.8),
+          transparent 80%
+        );
+      }
+
+      .deck {
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+      }
+
+      .slide {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-rows: 1fr auto;
+        padding: 56px 72px 36px;
+        opacity: 0;
+        transform: translateX(42px) scale(0.985);
+        pointer-events: none;
+        transition:
+          opacity 0.35s ease,
+          transform 0.35s ease;
+        background:
+          radial-gradient(
+            circle at 12% 14%,
+            rgba(34, 211, 238, 0.18),
+            transparent 28%
+          ),
+          radial-gradient(
+            circle at 82% 18%,
+            rgba(245, 197, 66, 0.16),
+            transparent 26%
+          ),
+          linear-gradient(140deg, #07111f 0%, #0b1b30 52%, #112b43 100%);
+      }
+
+      .slide.active {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+        pointer-events: auto;
+      }
+
+      .slide.alt {
+        background:
+          radial-gradient(
+            circle at 75% 65%,
+            rgba(37, 99, 235, 0.22),
+            transparent 34%
+          ),
+          linear-gradient(145deg, #08121f 0%, #102034 58%, #07111f 100%);
+      }
+
+      .slide.warm {
+        background:
+          radial-gradient(
+            circle at 70% 16%,
+            rgba(245, 197, 66, 0.2),
+            transparent 28%
+          ),
+          radial-gradient(
+            circle at 20% 78%,
+            rgba(34, 197, 94, 0.16),
+            transparent 30%
+          ),
+          linear-gradient(145deg, #07111f 0%, #111d2a 58%, #172033 100%);
+      }
+
+      .stage {
+        width: min(1160px, 100%);
+        margin: auto;
+        display: grid;
+        gap: 28px;
+        align-content: center;
+      }
+
+      .stage.top {
+        align-content: start;
+        padding-top: 10px;
+      }
+      .stage.split {
+        grid-template-columns: 1.02fr 0.98fr;
+        align-items: center;
+        gap: 48px;
+      }
+
+      h1 + .lead,
+      h2 + .lead,
+      h2 + .cards,
+      h2 + .flow,
+      h2 + .architecture,
+      h2 + .pipeline,
+      h2 + .table,
+      h2 + .metric-grid,
+      h2 + .checklist,
+      .quote + .lead {
+        margin-top: 18px;
+      }
+
+      .centered {
+        text-align: center;
+        justify-items: center;
+      }
+
+      .quote.slide-quote {
+        font-size: clamp(40px, 5.2vw, 72px);
+        max-width: 960px;
+      }
+
+      .compact-solution {
+        gap: 22px;
+      }
+
+      .compact-solution h2 {
+        font-size: clamp(36px, 4.2vw, 58px);
+        max-width: 720px;
+      }
+
+      .compact-solution .lead {
+        font-size: clamp(17px, 1.45vw, 22px);
+        max-width: 680px;
+      }
+
+      .compact-solution .card {
+        padding: 18px;
+      }
+
+      .compact-solution .card strong {
+        font-size: 17px;
+      }
+
+      .compact-solution .card p {
+        font-size: 14px;
+      }
+
+      .eyebrow {
+        color: var(--cyan);
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 3.4px;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: "Space Grotesk", Inter, sans-serif;
+        letter-spacing: 0;
+      }
+
+      h1 {
+        font-size: clamp(62px, 8.4vw, 118px);
+        line-height: 0.9;
+        max-width: 1060px;
+      }
+
+      h2 {
+        font-size: clamp(42px, 5vw, 72px);
+        line-height: 0.96;
+        max-width: 1040px;
+      }
+
+      h3 {
+        font-size: 24px;
+        line-height: 1.1;
+      }
+
+      .lead {
+        color: var(--muted);
+        font-size: clamp(20px, 2vw, 30px);
+        line-height: 1.35;
+        max-width: 900px;
+      }
+
+      .quote {
+        font-family: "Space Grotesk", Inter, sans-serif;
+        font-size: clamp(44px, 6.5vw, 88px);
+        line-height: 1.02;
+        max-width: 1060px;
+      }
+
+      .accent {
+        color: var(--gold);
+      }
+      .blue {
+        color: #8ec5ff;
+      }
+      .green {
+        color: #86efac;
+      }
+      .red {
+        color: #fda4af;
+      }
+      .violet {
+        color: #c4b5fd;
+      }
+
+      .title-meta,
+      .footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        color: rgba(248, 250, 252, 0.55);
+        font-size: 13px;
+        letter-spacing: 0.2px;
+      }
+
+      .footer {
+        width: min(1160px, 100%);
+        margin: 22px auto 0;
+      }
+
+      .brand {
+        font-weight: 900;
+        letter-spacing: 2.2px;
+        color: rgba(248, 250, 252, 0.78);
+      }
+
+      .team-box {
+        width: fit-content;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 8px;
+        padding: 14px 18px;
+      }
+
+      .team-box b {
+        display: block;
+        color: rgba(248, 250, 252, 0.58);
+        font-size: 12px;
+        letter-spacing: 2.2px;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+      }
+
+      .team-box span {
+        color: rgba(248, 250, 252, 0.86);
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+
+      .cards.two {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .cards.four {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .card,
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 24px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+      }
+
+      .card strong {
+        display: block;
+        font-size: 20px;
+        margin-bottom: 9px;
+      }
+
+      .card p,
+      .panel p,
+      li {
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.5;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.06);
+        color: rgba(248, 250, 252, 0.8);
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .big-number {
+        font-family: "Space Grotesk", Inter, sans-serif;
+        font-size: 84px;
+        font-weight: 700;
+        line-height: 0.85;
+        color: var(--gold);
+      }
+
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+
+      .flow.step5 {
+        grid-template-columns: repeat(5, 1fr);
+      }
+
+      .step {
+        min-height: 166px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.045);
+        border-radius: 8px;
+        padding: 18px;
+        display: grid;
+        align-content: space-between;
+      }
+
+      .step .letter {
+        font-size: 44px;
+        font-family: "Space Grotesk", Inter, sans-serif;
+        font-weight: 700;
+        color: var(--cyan);
+      }
+
+      .step strong {
+        font-size: 16px;
+      }
+      .step span {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.42;
+      }
+
+      .architecture {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+        align-items: stretch;
+      }
+
+      .arch-col {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px;
+        background: rgba(255, 255, 255, 0.045);
+      }
+
+      .arch-col h3 {
+        font-size: 22px;
+        margin-bottom: 16px;
+        color: #dbeafe;
+      }
+
+      .pill-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+
+      .pill {
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.055);
+        border-radius: 999px;
+        padding: 8px 11px;
+        color: rgba(248, 250, 252, 0.78);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .pipeline {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px;
+      }
+
+      .node {
+        border: 1px solid rgba(34, 211, 238, 0.24);
+        background: rgba(34, 211, 238, 0.07);
+        border-radius: 8px;
+        padding: 16px 12px;
+        min-height: 94px;
+      }
+
+      .node b {
+        display: block;
+        color: #a5f3fc;
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
+
+      .node span {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.38;
+      }
+
+      .demo-screen {
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: #07111f;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 26px 90px rgba(0, 0, 0, 0.38);
+      }
+
+      .demo-screen img {
+        width: 100%;
+        display: block;
+        aspect-ratio: 16 / 10;
+        object-fit: contain;
+        background: #07111f;
+      }
+
+      .screen-bar {
+        display: flex;
+        gap: 7px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.06);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #fb7185;
+      }
+      .dot:nth-child(2) {
+        background: #facc15;
+      }
+      .dot:nth-child(3) {
+        background: #22c55e;
+      }
+
+      .table {
+        display: grid;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 0.9fr 1.25fr 1.2fr;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .row:last-child {
+        border-bottom: 0;
+      }
+      .row > div {
+        padding: 15px 18px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.4;
+      }
+      .row.header > div {
+        color: var(--text);
+        font-weight: 800;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .checklist {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px 20px;
+      }
+
+      .check {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 12px;
+        align-items: start;
+        color: var(--muted);
+        font-size: 18px;
+        line-height: 1.42;
+      }
+
+      .box {
+        width: 24px;
+        height: 24px;
+        border: 2px solid rgba(34, 211, 238, 0.7);
+        border-radius: 5px;
+        margin-top: 1px;
+      }
+
+      .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+
+      .metric {
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.055);
+        border-radius: 8px;
+        padding: 22px;
+      }
+
+      .metric b {
+        display: block;
+        font-family: "Space Grotesk", Inter, sans-serif;
+        font-size: 42px;
+        color: var(--gold);
+        margin-bottom: 8px;
+      }
+
+      .metric span {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.4;
+      }
+
+      .kbd {
+        position: fixed;
+        right: 24px;
+        bottom: 18px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        color: rgba(248, 250, 252, 0.48);
+        font-size: 12px;
+        z-index: 20;
+      }
+
+      .kbd button {
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.06);
+        color: rgba(248, 250, 252, 0.75);
+        border-radius: 6px;
+        width: 34px;
+        height: 30px;
+        cursor: pointer;
+      }
+
+      .counter {
+        position: fixed;
+        left: 24px;
+        bottom: 18px;
+        color: rgba(248, 250, 252, 0.44);
+        font-size: 12px;
+        z-index: 20;
+      }
+
+      @media (max-width: 980px) {
+        .slide {
+          padding: 34px 24px 28px;
+          overflow-y: auto;
+        }
+        .stage.split,
+        .cards,
+        .cards.two,
+        .cards.four,
+        .architecture,
+        .metric-grid,
+        .checklist {
+          grid-template-columns: 1fr;
+        }
+        .flow,
+        .flow.step5,
+        .pipeline {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        h1 {
+          font-size: 58px;
+        }
+        h2 {
+          font-size: 42px;
+        }
+        .row {
+          grid-template-columns: 1fr;
+        }
+        .footer {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="deck">
+      <section class="slide active">
+        <div class="stage">
+          <div class="eyebrow">VinUni Admissions AI</div>
+          <h1>A20 APP</h1>
+          <p class="lead">
+            Hệ thống tư vấn tuyển sinh đa kênh: chatbot RAG 24/7, quản lý lead,
+            kho tri thức, OCR, crawler và dashboard vận hành cho đội tuyển sinh.
+          </p>
+          <div class="team-box">
+            <b>Thành viên nhóm</b>
+            <span>Minh Vương · Minh Hải · Bảo Huy</span>
+          </div>
+          <div class="title-meta">
+            <span>Project Presentation • 2026</span>
+            <span>a20-app-165.vinunits.cloud</span>
+          </div>
+        </div>
+        <div class="footer">
+          <span class="brand">A20 APP</span><span>01 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide alt">
+        <div class="stage centered">
+          <div class="quote slide-quote">
+            "Thí sinh cần <span class="accent">đúng câu trả lời</span>, đúng
+            lúc."
+          </div>
+          <p class="lead">
+            A20 biến kho dữ liệu phân tán thành trải nghiệm tư vấn có ngữ cảnh,
+            có nguồn trích dẫn và có staff tiếp quản khi cần.
+          </p>
+        </div>
+        <div class="footer">
+          <span class="brand">WHY IT MATTERS</span><span>02 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="stage top">
+          <div class="eyebrow">The Admissions Maze</div>
+          <h2>Bản đồ vấn đề trước A20</h2>
+          <div class="cards">
+            <div class="card">
+              <strong class="red">Câu hỏi lặp lại</strong>
+              <p>
+                Học phí, học bổng, deadline, điều kiện đầu vào xuất hiện liên
+                tục trên nhiều kênh.
+              </p>
+            </div>
+            <div class="card">
+              <strong class="red">Thông tin phân tán</strong>
+              <p>
+                Website, PDF, Excel, FAQ và ghi chú nội bộ khó đồng bộ thành một
+                nguồn trả lời thống nhất.
+              </p>
+            </div>
+            <div class="card">
+              <strong class="red">Staff quá tải</strong>
+              <p>
+                Tư vấn viên mất thời gian cho câu hỏi phổ biến thay vì tập trung
+                vào lead cần chăm sóc sâu.
+              </p>
+            </div>
+            <div class="card">
+              <strong class="red">Khó theo dõi lead</strong>
+              <p>
+                Không dễ biết ai đang quan tâm thật, quan tâm ngành nào, và cần
+                follow-up lúc nào.
+              </p>
+            </div>
+            <div class="card">
+              <strong class="red">Thiếu dữ liệu cải thiện</strong>
+              <p>
+                Các câu hỏi nóng và lỗ hổng thông tin không được gom lại thành
+                insight vận hành.
+              </p>
+            </div>
+            <div class="card">
+              <strong class="red">Rủi ro trả lời sai</strong>
+              <p>
+                AI cần được neo vào nguồn chính thức, có guardrails và citations
+                để giảm hallucination.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <span class="brand">PROBLEM</span><span>03 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide warm">
+        <div class="stage top">
+          <div class="eyebrow">Story First</div>
+          <h2>Demo từ góc nhìn thí sinh</h2>
+          <div class="flow">
+            <div class="step">
+              <div class="letter">A</div>
+              <strong>Attention</strong
+              ><span
+                >"Em muốn hỏi học phí ngành Khoa học Máy tính và học bổng phù
+                hợp."</span
+              >
+            </div>
+            <div class="step">
+              <div class="letter">I</div>
+              <strong>Interest</strong
+              ><span
+                >Thông tin nằm ở nhiều trang, deadline thay đổi, staff không thể
+                trực 24/7.</span
+              >
+            </div>
+            <div class="step">
+              <div class="letter">D</div>
+              <strong>Desire</strong
+              ><span
+                >A20 trả lời ngay, dẫn nguồn, nhớ hội thoại và tạo lead cho đội
+                tuyển sinh.</span
+              >
+            </div>
+            <div class="step">
+              <div class="letter">A</div>
+              <strong>Action</strong
+              ><span
+                >Thí sinh để lại thông tin, staff nhận lead nóng và tiếp tục tư
+                vấn.</span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <span class="brand">AIDA DEMO FLOW</span><span>04 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide alt">
+        <div class="stage split compact-solution">
+          <div>
+            <div class="eyebrow">Solution</div>
+            <h2>AI tư vấn + vận hành</h2>
+            <p class="lead">
+              A20 kết hợp chatbot, pipeline dữ liệu, lead scoring và dashboard
+              staff trong cùng một hệ thống.
+            </p>
+          </div>
+          <div class="cards two">
+            <div class="card">
+              <strong class="blue">Public chat</strong>
+              <p>
+                Trang công khai và widget trả lời câu hỏi tuyển sinh bằng RAG.
+              </p>
+            </div>
+            <div class="card">
+              <strong class="green">Admin dashboard</strong>
+              <p>
+                Quản lý hội thoại, lead, staff, ngành học, học phí và học bổng.
+              </p>
+            </div>
+            <div class="card">
+              <strong class="violet">Knowledge engine</strong>
+              <p>OCR, web crawler, embeddings và rebuild dữ liệu tri thức.</p>
+            </div>
+            <div class="card">
+              <strong class="accent">Analytics</strong>
+              <p>
+                FAQ nóng, conversion funnel, daily metrics và hoạt động lead.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <span class="brand">PRODUCT IDEA</span><span>05 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="stage top">
+          <div class="eyebrow">Live Demo Path</div>
+          <h2>Flow demo đề xuất</h2>
+          <div class="flow step5">
+            <div class="step">
+              <div class="letter">1</div>
+              <strong>Hỏi trên public site</strong
+              ><span>Thí sinh đặt câu hỏi về ngành, học phí, học bổng.</span>
+            </div>
+            <div class="step">
+              <div class="letter">2</div>
+              <strong>AI trả lời có nguồn</strong
+              ><span
+                >RAG lấy context từ knowledge base và hiển thị citations.</span
+              >
+            </div>
+            <div class="step">
+              <div class="letter">3</div>
+              <strong>Tạo lead</strong
+              ><span
+                >Thông tin quan tâm được lưu lại cùng lịch sử hội thoại.</span
+              >
+            </div>
+            <div class="step">
+              <div class="letter">4</div>
+              <strong>Staff handoff</strong
+              ><span>Lead cần tư vấn sâu được chuyển sang tư vấn viên.</span>
+            </div>
+            <div class="step">
+              <div class="letter">5</div>
+              <strong>Đo lường</strong
+              ><span
+                >Dashboard tổng hợp câu hỏi nóng và tình trạng chuyển đổi.</span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <span class="brand">DEMO SCRIPT</span><span>06 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide alt">
+        <div class="stage split">
+          <div>
+            <div class="eyebrow">Experience</div>
+            <h2>Public chat cho thí sinh</h2>
+            <p class="lead">
+              Trải nghiệm đầu tiên ưu tiên tốc độ, câu trả lời dễ hiểu và khả
+              năng tiếp tục thành lead thay vì bắt người dùng tìm trong nhiều
+              trang tài liệu.
+            </p>
+          </div>
+          <div class="demo-screen">
+            <div class="screen-bar">
+              <span class="dot"></span><span class="dot"></span
+              ><span class="dot"></span>
+            </div>
+            <img src="images/User-UI.png" alt="User UI preview" />
+          </div>
+        </div>
+        <div class="footer">
+          <span class="brand">PUBLIC CHAT</span><span>07 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="stage split">
+          <div class="demo-screen">
+            <div class="screen-bar">
+              <span class="dot"></span><span class="dot"></span
+              ><span class="dot"></span>
+            </div>
+            <img src="images/Admin-UI.png" alt="Admin UI preview" />
+          </div>
+          <div>
+            <div class="eyebrow">Operations</div>
+            <h2>Dashboard cho staff</h2>
+            <p class="lead">
+              Staff xem lead, hội thoại, trạng thái chăm sóc, điểm nóng và dữ
+              liệu vận hành trong một không gian riêng cho admin.
+            </p>
+          </div>
+        </div>
+        <div class="footer">
+          <span class="brand">ADMIN DASHBOARD</span><span>08 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide alt">
+        <div class="stage top">
+          <div class="eyebrow">Architecture</div>
+          <h2>Kiến trúc hệ thống</h2>
+          <div class="architecture">
+            <div class="arch-col">
+              <h3>Frontend</h3>
+              <div class="pill-list">
+                <span class="pill">React 19</span
+                ><span class="pill">TypeScript</span
+                ><span class="pill">Vite 7</span
+                ><span class="pill">Tailwind v4</span
+                ><span class="pill">shadcn/ui</span
+                ><span class="pill">i18next</span>
+              </div>
+            </div>
+            <div class="arch-col">
+              <h3>Backend</h3>
+              <div class="pill-list">
+                <span class="pill">FastAPI</span
+                ><span class="pill">SQLAlchemy</span
+                ><span class="pill">Alembic</span><span class="pill">JWT</span
+                ><span class="pill">WebSocket</span
+                ><span class="pill">SSE</span>
+              </div>
+            </div>
+            <div class="arch-col">
+              <h3>Data & AI</h3>
+              <div class="pill-list">
+                <span class="pill">PostgreSQL</span
+                ><span class="pill">Redis + RQ</span
+                ><span class="pill">Qdrant</span
+                ><span class="pill">Cloudflare R2</span
+                ><span class="pill">OpenAI</span
+                ><span class="pill">Firecrawl</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <span class="brand">SYSTEM DESIGN</span><span>09 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="stage top">
+          <div class="eyebrow">AI Pipeline</div>
+          <h2>RAG có căn cứ</h2>
+          <div class="pipeline">
+            <div class="node">
+              <b>1. Guardrails</b
+              ><span>lọc input rỗng, độc hại hoặc ngoài phạm vi.</span>
+            </div>
+            <div class="node">
+              <b>2. Memory</b
+              ><span>nạp lịch sử hội thoại và ngữ cảnh lead.</span>
+            </div>
+            <div class="node">
+              <b>3. Intent</b
+              ><span>phân loại học phí, học bổng, ngành, deadline.</span>
+            </div>
+            <div class="node">
+              <b>4. Expansion</b
+              ><span>mở rộng truy vấn để bắt đúng thuật ngữ.</span>
+            </div>
+            <div class="node">
+              <b>5. Retrieval</b
+              ><span>kết hợp vector search và BM25 keyword.</span>
+            </div>
+            <div class="node">
+              <b>6. Answer</b
+              ><span>tổng hợp trả lời, citations và kiểm tra đầu ra.</span>
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <span class="brand">RAG ENGINE</span><span>10 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide alt">
+        <div class="stage top">
+          <div class="eyebrow">Knowledge Base</div>
+          <h2>Tri thức từ nhiều nguồn</h2>
+          <div class="cards four">
+            <div class="card">
+              <strong>PDF / Image</strong>
+              <p>OCR qua PyMuPDF, Tesseract hoặc Vision API tùy loại file.</p>
+            </div>
+            <div class="card">
+              <strong>Excel / CSV</strong>
+              <p>Trích xuất dữ liệu học phí, học bổng và bảng chương trình.</p>
+            </div>
+            <div class="card">
+              <strong>Website</strong>
+              <p>Firecrawl thu thập nội dung tuyển sinh từ web chính thức.</p>
+            </div>
+            <div class="card">
+              <strong>Embeddings</strong>
+              <p>Chunk, embed, lưu vector vào Qdrant để truy vấn semantic.</p>
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <span class="brand">DATA INGESTION</span><span>11 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="stage top">
+          <div class="eyebrow">Lead Management</div>
+          <h2>Từ câu hỏi tới lead</h2>
+          <div class="table">
+            <div class="row header">
+              <div>Giai đoạn</div>
+              <div>A20 làm gì?</div>
+              <div>Giá trị cho đội tuyển sinh</div>
+            </div>
+            <div class="row">
+              <div>New</div>
+              <div>Tạo lead từ chat widget, Telegram hoặc form.</div>
+              <div>Không thất lạc nhu cầu ban đầu của thí sinh.</div>
+            </div>
+            <div class="row">
+              <div>Qualified</div>
+              <div>Gắn ngành quan tâm, điểm số và lịch sử tương tác.</div>
+              <div>Ưu tiên đúng lead có tín hiệu chuyển đổi cao.</div>
+            </div>
+            <div class="row">
+              <div>Handoff</div>
+              <div>Chuyển AI sang staff khi câu hỏi cần con người.</div>
+              <div>Giữ trải nghiệm liên tục thay vì bắt thí sinh chờ.</div>
+            </div>
+            <div class="row">
+              <div>Converted</div>
+              <div>Theo dõi trạng thái và activity log.</div>
+              <div>Nhìn được funnel và hiệu quả tư vấn.</div>
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <span class="brand">CRM LAYER</span><span>12 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide alt">
+        <div class="stage top">
+          <div class="eyebrow">Security</div>
+          <h2>Public riêng, admin riêng</h2>
+          <div class="cards two">
+            <div class="card">
+              <strong class="blue">Public domain</strong>
+              <p>
+                Chỉ có landing page và chat widget. Không lộ nút login admin,
+                không route admin trên public build.
+              </p>
+            </div>
+            <div class="card">
+              <strong class="green">Admin domain</strong>
+              <p>
+                Subdomain riêng cho dashboard, JWT auth, role-based access và
+                refresh token flow.
+              </p>
+            </div>
+            <div class="card">
+              <strong class="violet">CORS & CSRF</strong>
+              <p>
+                Origin được whitelist, middleware kiểm tra request nhạy cảm và
+                trusted host.
+              </p>
+            </div>
+            <div class="card">
+              <strong class="accent">Data hygiene</strong>
+              <p>
+                Không dùng dữ liệu thật cho demo, có guardrails và citations để
+                kiểm soát đầu ra AI.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <span class="brand">SECURITY DESIGN</span><span>13 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide warm">
+        <div class="stage top">
+          <div class="eyebrow">Evidence</div>
+          <h2>Chỉ số đánh giá</h2>
+          <div class="metric-grid">
+            <div class="metric">
+              <b>98%</b
+              ><span>Intent accuracy khi kết hợp keyword và LLM fallback.</span>
+            </div>
+            <div class="metric">
+              <b>91%</b><span>Answer groundedness theo LLM-as-judge.</span>
+            </div>
+            <div class="metric">
+              <b>&lt;3%</b
+              ><span>Hallucination rate nhờ RAG, citations và guardrails.</span>
+            </div>
+            <div class="metric">
+              <b>99.8%</b
+              ><span>API uptime ghi nhận trong production metrics.</span>
+            </div>
+          </div>
+          <p class="lead">
+            Các số liệu được tổng hợp từ `docs/EVALUATION_EVIDENCE.md` và test
+            cases trong repository.
+          </p>
+        </div>
+        <div class="footer">
+          <span class="brand">QUALITY SIGNALS</span><span>14 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="stage top">
+          <div class="eyebrow">Project Scope</div>
+          <h2>Module chính</h2>
+          <div class="cards four">
+            <div class="card">
+              <strong>Chat</strong>
+              <p>Conversation, message, citations, realtime thread.</p>
+            </div>
+            <div class="card">
+              <strong>Leads</strong>
+              <p>Score, temperature, assignment, activities.</p>
+            </div>
+            <div class="card">
+              <strong>Knowledge</strong>
+              <p>Chunks, upload file, OCR, embeddings, rebuild.</p>
+            </div>
+            <div class="card">
+              <strong>Crawler</strong>
+              <p>Firecrawl sessions, page jobs, preview content.</p>
+            </div>
+            <div class="card">
+              <strong>Policies</strong>
+              <p>Tuition, scholarship, major data management.</p>
+            </div>
+            <div class="card">
+              <strong>Staff</strong>
+              <p>Accounts, roles, permissions, handoff ownership.</p>
+            </div>
+            <div class="card">
+              <strong>Analytics</strong>
+              <p>Daily metrics, hot questions, conversion funnel.</p>
+            </div>
+            <div class="card">
+              <strong>Telegram</strong>
+              <p>Bot channel connected to the same RAG and handoff flow.</p>
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <span class="brand">FEATURE MAP</span><span>15 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide alt">
+        <div class="stage top">
+          <div class="eyebrow">Roadmap</div>
+          <h2>Những bước tiếp theo</h2>
+          <div class="checklist">
+            <div class="check">
+              <span class="box"></span
+              ><span
+                >Hoàn thiện export báo cáo CSV/PDF cho lead và analytics.</span
+              >
+            </div>
+            <div class="check">
+              <span class="box"></span
+              ><span
+                >Gia tăng test tự động cho RAG pipeline, OCR và realtime
+                flows.</span
+              >
+            </div>
+            <div class="check">
+              <span class="box"></span
+              ><span
+                >Tối ưu dashboard conversion funnel cho đội tuyển sinh.</span
+              >
+            </div>
+            <div class="check">
+              <span class="box"></span
+              ><span
+                >Bổ sung showcase mode với dummy data đẹp cho demo day.</span
+              >
+            </div>
+            <div class="check">
+              <span class="box"></span
+              ><span
+                >Mở rộng tracking FAQ để phát hiện nội dung tuyển sinh cần cập
+                nhật.</span
+              >
+            </div>
+            <div class="check">
+              <span class="box"></span
+              ><span
+                >Chuẩn hóa checklist vận hành trước mỗi mùa tuyển sinh.</span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <span class="brand">NEXT STEPS</span><span>16 / 17</span>
+        </div>
+      </section>
+
+      <section class="slide warm">
+        <div class="stage">
+          <div class="eyebrow">Summary</div>
+          <h2>Tư vấn tuyển sinh có hệ thống</h2>
+          <div class="checklist">
+            <div class="check">
+              <span class="box"></span
+              ><span>Chatbot RAG đa kênh cho thí sinh.</span>
+            </div>
+            <div class="check">
+              <span class="box"></span
+              ><span>Dashboard staff cho lead, hội thoại và handoff.</span>
+            </div>
+            <div class="check">
+              <span class="box"></span
+              ><span>Knowledge base có OCR, crawler, embeddings.</span>
+            </div>
+            <div class="check">
+              <span class="box"></span
+              ><span>Analytics giúp cải thiện nội dung và conversion.</span>
+            </div>
+          </div>
+          <p class="lead">
+            <span class="accent">Demo CTA:</span> mở public site, hỏi một câu
+            tuyển sinh thật, rồi theo dấu nó trong admin dashboard.
+          </p>
+        </div>
+        <div class="footer">
+          <span class="brand">A20 APP</span><span>17 / 17</span>
+        </div>
+      </section>
+    </main>
+
+    <div class="counter" id="counter">01 / 17</div>
+    <div class="kbd">
+      <button type="button" id="prev" aria-label="Previous slide">‹</button>
+      <button type="button" id="next" aria-label="Next slide">›</button>
+      <span>Use arrow keys</span>
+    </div>
+
+    <script>
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const counter = document.getElementById("counter");
+      let current = 0;
+
+      function showSlide(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, idx) =>
+          slide.classList.toggle("active", idx === current),
+        );
+        counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+      }
+
+      function nextSlide() {
+        showSlide(current + 1);
+      }
+      function previousSlide() {
+        showSlide(current - 1);
+      }
+
+      document.getElementById("next").addEventListener("click", nextSlide);
+      document.getElementById("prev").addEventListener("click", previousSlide);
+
+      document.addEventListener("keydown", (event) => {
+        if (["ArrowRight", "PageDown", " "].includes(event.key)) nextSlide();
+        if (["ArrowLeft", "PageUp", "Backspace"].includes(event.key))
+          previousSlide();
+        if (event.key === "Home") showSlide(0);
+        if (event.key === "End") showSlide(slides.length - 1);
+      });
+    </script>
+  </body>
+</html>
